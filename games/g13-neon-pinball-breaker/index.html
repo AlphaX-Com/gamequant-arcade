@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070918" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ec4899'/%3E%3Cstop offset='100%25' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%23070918'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='url(%23g)' stroke-width='2.6'/%3E%3Ccircle cx='16' cy='16' r='4.5' fill='%2322d3ee'/%3E%3C/svg%3E"
+    />
+    <title>Neon Pinball Breaker</title>
+    <script type="module" crossorigin src="./assets/index-CBSb9Fwp.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-YHPmPPLT.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <div class="synth-backdrop" aria-hidden="true"></div>
+      <div class="synth-vignette" aria-hidden="true"></div>
+
+      <!-- Persistent Top HUD Header -->
+      <header class="top-bar" id="top-bar">
+        <div class="hud-left" id="hud-stats">
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value tabular" id="score-value" data-testid="score-display">0</span>
+          </div>
+          <div class="hud-pill hud-wave">
+            <span class="hud-label">WAVE</span>
+            <span class="hud-value tabular" id="wave-value">1</span>
+          </div>
+          <div class="hud-pill hud-balls">
+            <span class="hud-dot-ball" aria-hidden="true"></span>
+            <span class="hud-value tabular" id="balls-value">×4</span>
+          </div>
+          <div class="hud-pill hud-coins">
+            <span class="hud-coin-glyph" aria-hidden="true">◈</span>
+            <span class="hud-value tabular" id="coins-value">0</span>
+          </div>
+          <div class="hud-pill hud-best hide-xs">
+            <span class="hud-label">BEST</span>
+            <span class="hud-value tabular" id="best-value">0</span>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <button
+            type="button"
+            class="icon-btn hidden"
+            id="pause-btn"
+            data-testid="pause-btn"
+            aria-label="Pause Game"
+            title="Pause (P / Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-btn"
+            data-testid="mute-btn"
+            aria-label="Toggle Sound"
+            title="Toggle Audio (M)"
+          >
+            <svg
+              id="mute-icon-on"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg
+              id="mute-icon-off"
+              class="hidden"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Floating Combo Indicator (never crowds mobile HUD bar) -->
+      <div class="combo-badge hidden" id="combo-badge" aria-live="polite">
+        <span id="combo-text">COMBO ×2</span>
+      </div>
+
+      <!-- Main Phaser Cabinet Stage -->
+      <main class="stage-region">
+        <div class="stage-wrapper" id="game-stage" data-testid="game-stage"></div>
+      </main>
+
+      <!-- Bottom Gameplay Controls & Rewarded Boost Bar -->
+      <footer class="action-bar hidden" id="action-bar">
+        <button
+          type="button"
+          class="action-btn volley-btn"
+          id="speed-btn"
+          title="Toggle 2x Fast-Forward (F)"
+          disabled
+        >
+          <span class="action-icon icon-cyan" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <polygon points="3,5 12,12 3,19" />
+              <polygon points="12,5 21,12 12,19" />
+            </svg>
+          </span>
+          <span class="action-meta">
+            <span class="action-title" id="speed-title">SPEED 1×</span>
+            <span class="action-sub">Fast-Fwd</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="action-btn recall-btn"
+          id="recall-btn"
+          title="Recall All Balls (R)"
+          disabled
+        >
+          <span class="action-icon icon-magenta" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 4v13" />
+              <polyline points="6 12 12 18 18 12" />
+              <line x1="5" y1="21" x2="19" y2="21" />
+            </svg>
+          </span>
+          <span class="action-meta">
+            <span class="action-title">RECALL</span>
+            <span class="action-sub">End Volley</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="action-btn ad-btn"
+          id="bonus-balls-btn"
+          title="Watch Ad for +5 Permanent Volley Balls"
+        >
+          <span class="action-icon icon-gold" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor">
+              <polygon points="13,2 4,14 11,14 10,22 20,10 13,10" />
+            </svg>
+          </span>
+          <span class="action-meta">
+            <span class="action-title-row">
+              <span class="action-title">+5 BALLS</span>
+              <span class="ad-pill">AD</span>
+            </span>
+            <span class="action-sub" id="bonus-balls-sub">2 Left</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="action-btn ad-btn laser-btn"
+          id="laser-sweep-btn"
+          title="Watch Ad to Laser Sweep Bottom 2 Rows"
+        >
+          <span class="action-icon icon-pink" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+              <line x1="2" y1="9" x2="22" y2="9" />
+              <line x1="2" y1="15" x2="22" y2="15" />
+              <circle cx="12" cy="9" r="2" fill="currentColor" stroke="none" />
+              <circle cx="12" cy="15" r="2" fill="currentColor" stroke="none" />
+            </svg>
+          </span>
+          <span class="action-meta">
+            <span class="action-title-row">
+              <span class="action-title">LASER</span>
+              <span class="ad-pill">AD</span>
+            </span>
+            <span class="action-sub" id="laser-sweep-sub">2 Rows · 2 Left</span>
+          </span>
+        </button>
+      </footer>
+
+      <!-- Title Screen Overlay -->
+      <section class="modal-backdrop" id="title-overlay" aria-label="Neon Pinball Breaker Title Screen">
+        <div class="glass-card title-card">
+          <div class="title-badge-row">
+            <span class="title-eyebrow">CYBER-PINBALL BRICK BREAKER</span>
+          </div>
+
+          <div class="title-emblem" aria-hidden="true">
+            <div class="emblem-ring emblem-ring-outer"></div>
+            <div class="emblem-ring emblem-ring-inner"></div>
+            <div class="emblem-core">2×</div>
+          </div>
+
+          <h1 class="game-title">
+            <span class="title-neon">NEON PINBALL</span>
+            <span class="title-breaker">BREAKER</span>
+          </h1>
+          <p class="title-tagline">
+            Bank volleys off <strong>+2× Multiplier Bumpers</strong>, trigger chain bombs &amp; evolve elemental orbs!
+          </p>
+
+          <div class="feature-chips" aria-hidden="true">
+            <span class="f-chip f-cyan">● +2× Bumpers</span>
+            <span class="f-chip f-amber">⚡ Row Zap</span>
+            <span class="f-chip f-magenta">✦ 3×3 Bombs</span>
+          </div>
+
+          <div class="title-cta-stack">
+            <button type="button" class="primary-cta" id="play-btn" data-testid="play-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">PLAY</span>
+            </button>
+
+            <button type="button" class="shop-open-btn" id="title-shop-btn">
+              <span>⚙ BALL SKINS &amp; UPGRADES</span>
+              <span class="shop-coin-pill tabular" id="title-coins-val">◈ 0</span>
+            </button>
+          </div>
+
+          <div class="title-stats-row">
+            <div class="t-stat">
+              <span>BEST SCORE</span>
+              <strong class="tabular" id="title-best-value">0</strong>
+            </div>
+            <div class="t-stat">
+              <span>BEST WAVE</span>
+              <strong class="tabular" id="title-wave-value">1</strong>
+            </div>
+            <div class="t-stat">
+              <span>ACTIVE ORB</span>
+              <strong id="title-skin-name">Neon Pulse</strong>
+            </div>
+          </div>
+
+          <div class="control-hints" aria-label="Controls">
+            <span class="hint-chip">Aim &amp; Click / Drag</span>
+            <span class="hint-chip">← → &amp; Space</span>
+            <span class="hint-chip">F 2× Speed · R Recall</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="modal-backdrop hidden" id="pause-overlay" aria-label="Game Paused">
+        <div class="glass-card modal-card">
+          <div class="modal-eyebrow">TABLE STANDBY</div>
+          <h2 class="modal-title">PAUSED</h2>
+          <p class="modal-sub" id="pause-reason">Physics &amp; volley frozen.</p>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta" id="resume-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">RESUME</span>
+            </button>
+            <button type="button" class="secondary-btn" id="pause-restart-btn">RESTART RUN</button>
+            <button type="button" class="ghost-btn" id="pause-title-btn">TITLE SCREEN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="modal-backdrop hidden" id="gameover-overlay" aria-label="Game Over">
+        <div class="glass-card modal-card gameover-card">
+          <div class="modal-eyebrow danger-text">DANGER LINE BREACHED</div>
+          <h2 class="modal-title">GAME OVER</h2>
+          <div class="new-best-banner hidden" id="new-best-banner">★ NEW HIGH SCORE ★</div>
+
+          <div class="gameover-stats">
+            <div class="go-stat">
+              <span class="go-label">SCORE</span>
+              <span class="go-val tabular" id="go-score">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">WAVE</span>
+              <span class="go-val accent-cyan tabular" id="go-wave">1</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">BEST</span>
+              <span class="go-val accent-gold tabular" id="go-best">0</span>
+            </div>
+          </div>
+
+          <div class="go-coins-strip">
+            <div class="go-coins-info">
+              <span class="go-label">STAGE COINS EARNED</span>
+              <strong class="go-coins-amount tabular" id="go-stage-coins">+0 ◈</strong>
+            </div>
+            <button type="button" class="coins-2x-btn" id="double-coins-btn">
+              <span class="ad-tag ad-tag-bright">AD</span>
+              <span id="double-coins-label">2× COINS</span>
+            </button>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="revive-cta" id="revive-btn">
+              <span class="ad-tag ad-tag-bright">AD</span>
+              <span>REVIVE: LASER SWEEP BOTTOM 2 ROWS</span>
+            </button>
+
+            <div class="go-bottom-row">
+              <button type="button" class="primary-cta" id="replay-btn">
+                <span class="cta-shine"></span>
+                <span class="cta-text">REPLAY</span>
+              </button>
+              <button type="button" class="secondary-btn go-shop-btn" id="go-shop-btn">
+                ⚙ UPGRADES
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Persistent Ball Skins & Power Upgrades Overlay -->
+      <section class="modal-backdrop hidden" id="shop-overlay" aria-label="Ball Skins and Upgrades">
+        <div class="glass-card shop-card">
+          <div class="shop-header">
+            <div>
+              <div class="modal-eyebrow">CYBER ARMORY</div>
+              <h2 class="shop-title">EVOLUTIONS &amp; UPGRADES</h2>
+            </div>
+            <div class="shop-header-right">
+              <span class="shop-coin-pill tabular" id="shop-coins-val">◈ 0</span>
+              <button type="button" class="icon-btn" id="shop-close-btn" aria-label="Close Armory">✕</button>
+            </div>
+          </div>
+
+          <div class="shop-scroll">
+            <div class="shop-section-label">PERMANENT POWER UPGRADES</div>
+            <div class="upgrade-list" id="upgrade-list"></div>
+
+            <div class="shop-section-label">ELEMENTAL BALL SKINS</div>
+            <div class="skin-grid" id="skin-grid"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>
