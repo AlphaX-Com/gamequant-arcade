@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070516" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070516'/%3E%3Crect x='3' y='3' width='26' height='26' rx='7' fill='none' stroke='%23ec4899' stroke-width='2'/%3E%3Cpath d='M9 22 C8 13, 14 8, 22 10 C25 11, 25 17, 21 20' fill='none' stroke='%2322d3ee' stroke-width='2.6' stroke-linecap='round'/%3E%3Ccircle cx='21' cy='10' r='3' fill='%23facc15'/%3E%3C/svg%3E"
+    />
+    <title>Neon Drift Loop</title>
+    <script type="module" crossorigin src="./assets/index-BYqaqaZ4.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Bj5-oKMx.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <div class="synth-backdrop" aria-hidden="true"></div>
+      <div class="synth-vignette" aria-hidden="true"></div>
+
+      <!-- Persistent Top HUD Bar -->
+      <header class="top-bar" id="top-bar">
+        <div class="hud-left hidden" id="hud-left">
+          <div class="hud-pill hud-score">
+            <span class="hud-label">SCORE</span>
+            <span class="hud-value tabular" id="score-value" data-testid="score-display">0</span>
+          </div>
+          <div class="hud-pill hud-lap">
+            <span class="hud-label">LAP</span>
+            <span class="hud-value tabular" id="lap-value">1</span>
+          </div>
+          <div class="hud-pill hud-combo" id="combo-pill">
+            <div class="combo-head">
+              <span class="hud-label" id="combo-label">DRIFT</span>
+              <span class="combo-mult tabular" id="combo-mult">x1</span>
+            </div>
+            <div class="mini-meter">
+              <div class="mini-meter-fill combo-fill" id="combo-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hud-right">
+          <div class="hud-pill hud-fuel hidden" id="hud-fuel">
+            <div class="combo-head">
+              <span class="hud-label">FUEL</span>
+              <span class="fuel-pct tabular" id="fuel-pct">100%</span>
+            </div>
+            <div class="mini-meter">
+              <div class="mini-meter-fill fuel-fill" id="fuel-fill"></div>
+            </div>
+          </div>
+
+          <div class="hud-pill hud-hull hidden" id="hud-hull" aria-label="Hull Integrity">
+            <span class="hud-label">HULL</span>
+            <div class="hull-pips" id="hull-pips">
+              <span class="hull-pip active"></span>
+              <span class="hull-pip active"></span>
+              <span class="hull-pip active"></span>
+            </div>
+          </div>
+
+          <div class="hud-pill hud-coins" id="hud-coins" title="Total Coins">
+            <span class="coin-dot" aria-hidden="true"></span>
+            <span class="hud-value tabular" id="coins-value">0</span>
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn hidden"
+            id="pause-btn"
+            data-testid="pause-btn"
+            aria-label="Pause Game"
+            title="Pause (P / Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-btn"
+            data-testid="mute-btn"
+            aria-label="Toggle Sound"
+            title="Toggle Audio (M)"
+          >
+            <svg
+              id="mute-icon-on"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg
+              id="mute-icon-off"
+              class="hidden"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Phaser Canvas Stage -->
+      <main class="stage-region">
+        <div class="stage-wrapper" id="game-stage" data-testid="game-stage"></div>
+
+        <!-- Transient Event Banner (Lap / Apex / New Best) -->
+        <div class="event-banner hidden" id="event-banner" aria-live="polite"></div>
+      </main>
+
+      <!-- Compact Touch / Quick Action Bar (visible during gameplay) -->
+      <footer class="touch-bar hidden" id="touch-bar" aria-label="Drift Controls">
+        <button type="button" class="touch-btn touch-left" id="touch-left-btn">
+          <span class="touch-arrow" aria-hidden="true">◀</span>
+          <span>OUT</span>
+        </button>
+
+        <div class="speed-readout">
+          <span class="speed-val tabular" id="speed-value">0</span>
+          <span class="speed-unit">KM/H</span>
+        </div>
+
+        <button type="button" class="touch-btn touch-drift" id="touch-drift-btn">
+          <span>HOLD TO DRIFT</span>
+          <span class="touch-arrow" aria-hidden="true">▶</span>
+        </button>
+      </footer>
+
+      <!-- Title Overlay (live attract-mode car drifts behind glass card!) -->
+      <section class="modal-backdrop" id="title-overlay" aria-label="Neon Drift Loop Title Screen">
+        <div class="glass-card title-card">
+          <div class="title-eyebrow">SYNTHWAVE DRIFT ARCADE</div>
+          <h1 class="game-title">
+            <span class="title-neon">NEON DRIFT</span>
+            <span class="title-loop">LOOP</span>
+          </h1>
+
+          <div class="active-car-chip" id="title-car-chip">
+            <div class="car-chip-svg" id="title-car-svg"></div>
+            <div class="car-chip-meta">
+              <span class="car-chip-label" id="title-car-label">SELECTED RIDE</span>
+              <strong class="car-chip-name" id="title-car-name">Viper Pulse</strong>
+            </div>
+            <span class="trial-pill hidden" id="title-trial-pill">TRIAL</span>
+          </div>
+
+          <button type="button" class="primary-cta" id="play-btn" data-testid="play-btn">
+            <span class="cta-shine"></span>
+            <span class="cta-text">PLAY</span>
+          </button>
+
+          <div class="title-actions-row">
+            <button type="button" class="secondary-btn garage-open-btn" id="open-garage-btn">
+              <span>GARAGE</span>
+              <span class="unlock-badge hidden" id="garage-unlock-badge">NEW</span>
+            </button>
+            <button type="button" class="ad-trial-btn" id="turbo-trial-btn">
+              <span class="ad-tag">AD</span>
+              <span id="turbo-trial-label">TURBO TRIAL</span>
+            </button>
+          </div>
+
+          <div class="title-records">
+            <div class="record-item">
+              <span>BEST</span>
+              <strong class="tabular" id="title-best-score">0</strong>
+            </div>
+            <div class="record-divider"></div>
+            <div class="record-item">
+              <span>BEST LAP</span>
+              <strong class="tabular" id="title-best-lap">0</strong>
+            </div>
+          </div>
+
+          <div class="control-hints">
+            <div class="hint-chip">Hold Click / Touch / Space / → Drift In</div>
+            <div class="hint-chip">← / A Counter-Steer</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5-Car Synthwave Garage Modal -->
+      <section class="modal-backdrop hidden" id="garage-overlay" aria-label="Synthwave Garage">
+        <div class="glass-card garage-card">
+          <div class="garage-header">
+            <div>
+              <div class="modal-eyebrow">SHOWROOM</div>
+              <h2 class="garage-title">SYNTHWAVE GARAGE</h2>
+            </div>
+            <div class="garage-header-right">
+              <div class="garage-coins-pill">
+                <span class="coin-dot" aria-hidden="true"></span>
+                <span class="tabular" id="garage-coins-value">0</span>
+              </div>
+              <button type="button" class="icon-btn" id="close-garage-btn" aria-label="Close Garage">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                  <line x1="6" y1="6" x2="18" y2="18" />
+                  <line x1="18" y1="6" x2="6" y2="18" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="garage-grid" id="garage-grid"></div>
+        </div>
+      </section>
+
+      <!-- Pause Modal -->
+      <section class="modal-backdrop hidden" id="pause-overlay" aria-label="Game Paused">
+        <div class="glass-card modal-card">
+          <div class="modal-eyebrow">STANDBY</div>
+          <h2 class="modal-title" id="pause-title">PAUSED</h2>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta" id="resume-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">RESUME</span>
+            </button>
+            <button type="button" class="secondary-btn" id="pause-restart-btn">RESTART RUN</button>
+            <button type="button" class="secondary-btn ghost-btn" id="pause-menu-btn">MAIN MENU</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Modal -->
+      <section class="modal-backdrop hidden" id="gameover-overlay" aria-label="Game Over">
+        <div class="glass-card modal-card gameover-card">
+          <div class="modal-eyebrow danger-text" id="go-reason-eyebrow">HULL BREACHED</div>
+          <h2 class="modal-title">GAME OVER</h2>
+          <div class="new-best-banner hidden" id="go-new-best">★ NEW BEST RECORD ★</div>
+
+          <div class="go-stats-grid">
+            <div class="go-stat">
+              <span class="go-label">SCORE</span>
+              <span class="go-val tabular" id="go-score">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">BEST</span>
+              <span class="go-val accent-cyan tabular" id="go-best">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">LAP</span>
+              <span class="go-val tabular" id="go-lap">1</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">COINS</span>
+              <span class="go-val accent-gold tabular" id="go-coins">+0</span>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="revive-cta" id="go-continue-btn">
+              <span class="ad-tag ad-tag-bright">AD</span>
+              <span>SHIELD CONTINUE (2.5s)</span>
+            </button>
+
+            <button type="button" class="double-coins-btn" id="go-double-coins-btn">
+              <span class="ad-tag ad-tag-gold">AD</span>
+              <span id="go-double-label">2X RUN COINS</span>
+            </button>
+
+            <button type="button" class="primary-cta" id="replay-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">PLAY AGAIN</span>
+            </button>
+
+            <button type="button" class="secondary-btn" id="go-garage-btn">GARAGE</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>

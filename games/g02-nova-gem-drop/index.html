@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#070917" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070917'/%3E%3Cpolygon points='16,4 27,13 22,27 10,27 5,13' fill='%23a855f7' stroke='%23facc15' stroke-width='2'/%3E%3C/svg%3E" />
+    <title>Nova Gem Drop</title>
+    <script type="module" crossorigin src="./assets/index-BU9Ui6xi.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-CmT0NsVy.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <!-- Ambient cosmic backdrop layers -->
+      <div class="cosmic-bg" aria-hidden="true"></div>
+
+      <!-- Persistent Top Bar (Gameplay HUD + Global Audio Toggle) -->
+      <header class="top-bar" id="top-bar">
+        <div class="hud-stats" id="hud-stats" aria-hidden="true">
+          <div class="stat-pill stat-score">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-value" id="score-value" data-testid="score-display">0</span>
+          </div>
+          <div class="stat-pill stat-best">
+            <span class="stat-label">BEST</span>
+            <span class="stat-value" id="best-value">0</span>
+          </div>
+          <div class="stat-pill stat-fever" id="fever-pill">
+            <div class="fever-header">
+              <span class="stat-label">FEVER</span>
+              <span class="fever-mult" id="fever-mult">x1</span>
+            </div>
+            <div class="fever-track">
+              <div class="fever-fill" id="fever-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="top-controls">
+          <div class="next-gem-pill" id="next-gem-pill" aria-hidden="true" title="Next Gem">
+            <span class="next-label">NEXT</span>
+            <img class="next-gem-img" id="next-gem-img" alt="Next gem preview" />
+          </div>
+
+          <button
+            type="button"
+            class="icon-btn hidden"
+            id="pause-btn"
+            data-testid="pause-btn"
+            aria-label="Pause Game"
+            title="Pause (P / Esc)"
+          >
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-btn"
+            data-testid="mute-btn"
+            aria-label="Toggle Sound"
+            title="Toggle Audio (M)"
+          >
+            <svg id="mute-icon-on" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="mute-icon-off" class="hidden" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage Area (Phaser Canvas + Optional Wide-Screen Evolution Rail) -->
+      <main class="stage-region">
+        <div class="stage-wrapper" id="game-stage" data-testid="game-stage"></div>
+
+        <aside class="evo-sidebar" id="evo-sidebar" aria-label="Gem Evolution Chain">
+          <div class="evo-sidebar-title">EVOLUTION</div>
+          <div class="evo-sidebar-list" id="evo-sidebar-list"></div>
+        </aside>
+      </main>
+
+      <!-- Bottom Power-Up Action Bar (Visible during gameplay) -->
+      <footer class="action-bar hidden" id="action-bar">
+        <button type="button" class="action-btn pulse-btn" id="pulse-btn" disabled title="Gravity Pulse (E)">
+          <span class="action-btn-glow"></span>
+          <span class="action-icon" aria-hidden="true">⚡</span>
+          <span class="action-meta">
+            <span class="action-title">GRAVITY PULSE</span>
+            <span class="action-sub" id="pulse-status">0 / 6 MERGES</span>
+          </span>
+          <span class="pulse-meter"><span class="pulse-meter-fill" id="pulse-meter-fill"></span></span>
+        </button>
+
+        <button type="button" class="action-btn ad-btn" id="reroll-btn" title="Reroll Next Gem">
+          <span class="ad-tag">AD</span>
+          <span class="action-icon" aria-hidden="true">🎲</span>
+          <span class="action-meta">
+            <span class="action-title">REROLL</span>
+            <span class="action-sub">Swap Next Gem</span>
+          </span>
+        </button>
+
+        <button type="button" class="action-btn ad-btn clear-btn" id="clear-top-btn" title="Clear Top 3 Gems">
+          <span class="ad-tag">AD</span>
+          <span class="action-icon" aria-hidden="true">☄️</span>
+          <span class="action-meta">
+            <span class="action-title">CLEAR 3</span>
+            <span class="action-sub" id="clear-top-sub">1 Left</span>
+          </span>
+        </button>
+      </footer>
+
+      <!-- Title Screen Overlay -->
+      <section class="modal-backdrop" id="title-overlay" aria-label="Nova Gem Drop Title Screen">
+        <div class="glass-card title-card">
+          <div class="title-hero-gems" id="title-hero-gems" aria-hidden="true"></div>
+          <div class="title-eyebrow">COSMIC MERGE ARCADE</div>
+          <h1 class="game-title">
+            <span class="title-nova">NOVA</span>
+            <span class="title-gem">GEM DROP</span>
+          </h1>
+          <p class="title-tagline">Drop matching gems to forge the Supernova Crown!</p>
+
+          <div class="evo-strip-box">
+            <div class="evo-strip-label">GEM EVOLUTION</div>
+            <div class="evo-strip" id="title-evo-strip"></div>
+          </div>
+
+          <button type="button" class="primary-cta" id="play-btn" data-testid="play-btn">
+            <span class="cta-shine"></span>
+            <span class="cta-text">PLAY</span>
+          </button>
+
+          <div class="title-best-row" id="title-best-row">
+            <span>BEST SCORE</span>
+            <strong id="title-best-value">0</strong>
+          </div>
+
+          <div class="control-hints" aria-label="Controls">
+            <div class="hint-chip">
+              <span class="hint-icon" aria-hidden="true">🖱️</span>
+              <span>Move &amp; Click</span>
+            </div>
+            <div class="hint-chip">
+              <span class="hint-icon" aria-hidden="true">👆</span>
+              <span>Drag &amp; Release</span>
+            </div>
+            <div class="hint-chip">
+              <span class="hint-icon" aria-hidden="true">⌨️</span>
+              <span>← → / A D &amp; Space</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="modal-backdrop hidden" id="pause-overlay" aria-label="Game Paused">
+        <div class="glass-card modal-card">
+          <div class="modal-eyebrow">STANDBY</div>
+          <h2 class="modal-title">PAUSED</h2>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta" id="resume-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">RESUME</span>
+            </button>
+            <button type="button" class="secondary-btn" id="pause-restart-btn">RESTART RUN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section class="modal-backdrop hidden" id="gameover-overlay" aria-label="Game Over">
+        <div class="glass-card modal-card gameover-card">
+          <div class="modal-eyebrow danger-text">VESSEL OVERFLOW</div>
+          <h2 class="modal-title">GAME OVER</h2>
+          <div class="new-best-banner hidden" id="new-best-banner">★ NEW BEST SCORE ★</div>
+
+          <div class="gameover-stats">
+            <div class="go-stat">
+              <span class="go-label">SCORE</span>
+              <span class="go-val" id="go-score">0</span>
+            </div>
+            <div class="go-stat">
+              <span class="go-label">BEST</span>
+              <span class="go-val accent-gold" id="go-best">0</span>
+            </div>
+          </div>
+
+          <div class="highest-gem-box">
+            <img class="highest-gem-img" id="go-highest-img" alt="Highest gem reached" />
+            <div class="highest-gem-info">
+              <span class="go-label">HIGHEST GEM REACHED</span>
+              <strong class="highest-gem-name" id="go-highest-name">Amber Shard</strong>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="revive-cta" id="revive-btn">
+              <span class="ad-tag ad-tag-bright">AD</span>
+              <span>REVIVE: CLEAR TOP 3 GEMS</span>
+            </button>
+            <button type="button" class="primary-cta" id="replay-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-text">PLAY AGAIN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </body>
+</html>

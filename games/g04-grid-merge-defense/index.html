@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#060b18" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23060b18'/%3E%3Crect x='4' y='4' width='24' height='24' rx='6' fill='none' stroke='%2322d3ee' stroke-width='2.2'/%3E%3Crect x='11' y='11' width='10' height='10' rx='3' fill='%230f172a' stroke='%23facc15' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='3' fill='%2322d3ee'/%3E%3C/svg%3E"
+    />
+    <title>Grid Merge Defense</title>
+    <script type="module" crossorigin src="./assets/index-0nSreqlk.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BW1dU-Nr.css">
+  </head>
+  <body>
+    <div id="app" class="app-shell">
+      <div class="ambient-bg" aria-hidden="true"></div>
+
+      <!-- Persistent Top HUD Bar -->
+      <header class="top-bar" id="top-bar">
+        <div class="hud-stats" id="hud-stats">
+          <div class="stat-pill stat-score">
+            <span class="stat-label">SCORE</span>
+            <span class="stat-val" id="score-val" data-testid="score-display">0</span>
+          </div>
+          <div class="stat-pill stat-wave">
+            <span class="stat-label">WAVE</span>
+            <span class="stat-val" id="wave-val">1/30</span>
+          </div>
+          <div class="stat-pill stat-hp">
+            <span class="stat-label">CORE</span>
+            <span class="stat-val" id="hp-val">♥ 20</span>
+          </div>
+          <div class="stat-pill stat-gold">
+            <span class="stat-label">GOLD</span>
+            <span class="stat-val" id="gold-val">200</span>
+          </div>
+          <div class="boost-badge hidden" id="gold-boost-badge">2X · 3W</div>
+        </div>
+
+        <div class="top-controls">
+          <button
+            type="button"
+            class="chip-btn wave-btn hidden"
+            id="next-wave-btn"
+            title="Send Next Wave Early (N)"
+          >
+            <span id="next-wave-label">NEXT +10g</span>
+          </button>
+
+          <button
+            type="button"
+            class="chip-btn speed-btn hidden"
+            id="speed-btn"
+            title="Toggle Speed (F)"
+          >
+            <span id="speed-label">1X</span>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn hidden"
+            id="pause-btn"
+            data-testid="pause-btn"
+            aria-label="Pause Game"
+            title="Pause (P)"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+              <rect x="6" y="4" width="4.5" height="16" rx="1.5" />
+              <rect x="13.5" y="4" width="4.5" height="16" rx="1.5" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="icon-btn"
+            id="mute-btn"
+            data-testid="mute-btn"
+            aria-label="Toggle Sound"
+            title="Toggle Mute (M)"
+          >
+            <svg id="mute-on-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="mute-off-icon" class="hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" stroke="none" />
+              <line x1="22" y1="9" x2="16" y2="15" />
+              <line x1="16" y1="9" x2="22" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Stage Area -->
+      <main class="stage-region">
+        <div class="stage-wrapper" id="game-stage" data-testid="game-stage"></div>
+
+        <!-- Optional wide-screen turret tier legend -->
+        <aside class="tier-rail" id="tier-rail" aria-label="Turret Merge Tiers">
+          <div class="rail-title">MERGE TIERS</div>
+          <div class="rail-list" id="tier-rail-list"></div>
+          <div class="rail-tip">Drag or tap matching tiers to merge!</div>
+        </aside>
+
+        <!-- Dynamic Toast Feedback -->
+        <div class="stage-toast hidden" id="stage-toast" role="status" aria-live="polite"></div>
+
+        <!-- Contextual Selected Turret Bar -->
+        <div class="selection-bar hidden" id="selection-bar">
+          <img class="sel-icon" id="sel-icon" alt="" />
+          <div class="sel-info">
+            <div class="sel-name" id="sel-name">Pulse Cannon</div>
+            <div class="sel-stats" id="sel-stats">T1 · 35 DPS · RNG 255</div>
+          </div>
+          <button type="button" class="sel-sell-btn" id="sel-sell-btn">SELL +22g</button>
+          <button type="button" class="sel-close-btn" id="sel-close-btn" aria-label="Close">×</button>
+        </div>
+      </main>
+
+      <!-- Bottom Action Dock (Visible during gameplay) -->
+      <footer class="action-bar hidden" id="action-bar">
+        <button
+          type="button"
+          class="dock-btn buy-btn"
+          id="buy-turret-btn"
+          data-testid="buy-turret-btn"
+          title="Buy Tier-1 Turret (B / Space)"
+        >
+          <span class="btn-glow"></span>
+          <span class="dock-icon" aria-hidden="true">＋</span>
+          <span class="dock-meta">
+            <span class="dock-title">BUY TURRET</span>
+            <span class="dock-sub" id="buy-cost-label">40g · 1/25</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="dock-btn ad-btn freeze-btn"
+          id="freeze-ad-btn"
+          title="Watch Ad: Emergency Freeze Nuke"
+        >
+          <span class="ad-tag">AD</span>
+          <span class="dock-icon" aria-hidden="true">❄</span>
+          <span class="dock-meta">
+            <span class="dock-title">FREEZE</span>
+            <span class="dock-sub" id="freeze-sub">Nuke All</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="dock-btn ad-btn drop-btn"
+          id="free-t2-ad-btn"
+          title="Watch Ad: Free Tier-2 Turret"
+        >
+          <span class="ad-tag">AD</span>
+          <span class="dock-icon" aria-hidden="true">⚡</span>
+          <span class="dock-meta">
+            <span class="dock-title">FREE T2</span>
+            <span class="dock-sub">Twin Drop</span>
+          </span>
+        </button>
+
+        <button
+          type="button"
+          class="dock-btn ad-btn gold-btn"
+          id="double-gold-ad-btn"
+          title="Watch Ad: 2x Wave Gold for 3 Waves"
+        >
+          <span class="ad-tag">AD</span>
+          <span class="dock-icon" aria-hidden="true">★</span>
+          <span class="dock-meta">
+            <span class="dock-title">2X GOLD</span>
+            <span class="dock-sub" id="gold-ad-sub">3 Waves</span>
+          </span>
+        </button>
+      </footer>
+
+      <!-- Title Overlay -->
+      <section class="modal-backdrop" id="title-overlay" aria-label="Grid Merge Defense Title">
+        <div class="glass-card title-card">
+          <div class="eyebrow">TACTICAL MERGE TOWER DEFENSE</div>
+          <h1 class="game-title">
+            <span class="title-cyan">GRID MERGE</span>
+            <span class="title-indigo">DEFENSE</span>
+          </h1>
+          <p class="subtitle">Fortify the 5×5 core. Merge turrets. Crush 30 waves.</p>
+
+          <div class="evo-strip" id="title-evo-strip"></div>
+
+          <button type="button" class="primary-cta" id="play-btn" data-testid="play-btn">
+            <span class="cta-shine"></span>
+            <span class="cta-label">PLAY</span>
+          </button>
+
+          <div class="meta-strip">
+            <div class="meta-item">
+              <span class="meta-label">BEST WAVE</span>
+              <strong id="title-best-wave">0/30</strong>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <span class="meta-label">META GOLD</span>
+              <strong class="accent-gold" id="title-meta-gold">0</strong>
+            </div>
+          </div>
+
+          <div class="hints-row">
+            <span class="hint-chip">Drag or Tap to Merge</span>
+            <span class="hint-chip">Boss Every 5 Waves</span>
+            <span class="hint-chip">Space: Buy · F: 2x</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section class="modal-backdrop hidden" id="pause-overlay" aria-label="Game Paused">
+        <div class="glass-card modal-card">
+          <div class="eyebrow">SYSTEM STANDBY</div>
+          <h2 class="modal-title">PAUSED</h2>
+          <div class="modal-actions">
+            <button type="button" class="primary-cta" id="resume-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-label">RESUME</span>
+            </button>
+            <button type="button" class="secondary-btn" id="pause-restart-btn">RESTART RUN</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over / Victory Overlay -->
+      <section class="modal-backdrop hidden" id="end-overlay" aria-label="Run Summary">
+        <div class="glass-card modal-card end-card">
+          <div class="eyebrow" id="end-eyebrow">CORE BREACHED</div>
+          <h2 class="modal-title" id="end-title">GAME OVER</h2>
+
+          <div class="end-stats-grid">
+            <div class="end-stat">
+              <span class="end-stat-label">SCORE</span>
+              <strong class="end-stat-val" id="end-score">0</strong>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat-label">WAVE</span>
+              <strong class="end-stat-val" id="end-wave">1/30</strong>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat-label">BEST WAVE</span>
+              <strong class="end-stat-val accent-cyan" id="end-best-wave">1/30</strong>
+            </div>
+            <div class="end-stat">
+              <span class="end-stat-label">META GOLD</span>
+              <strong class="end-stat-val accent-gold" id="end-meta-gold">+0</strong>
+            </div>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="revive-cta hidden" id="revive-btn">
+              <span>EMERGENCY REVIVE (50% CORE)</span>
+            </button>
+            <button type="button" class="primary-cta" id="replay-btn">
+              <span class="cta-shine"></span>
+              <span class="cta-label">PLAY AGAIN</span>
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+  </body>
+</html>
